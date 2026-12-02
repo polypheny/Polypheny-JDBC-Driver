@@ -1,7 +1,10 @@
 ## 3.3
 
-* Use Prism API 2.4.
+* Use Prism API 2.5.
 * Expose server SQLSTATE and vendor error codes through `SQLException` while preserving the server message and existing exception type.
+* Retrieve generated keys from JDBC statements, prepared statements, and batches, and expose identity columns in JDBC metadata.
+* Report batch failures through `BatchUpdateException`. Preserve the original server diagnostic and expose update counts and generated keys when the server reports batch progress.
+* Improve query and network timeout handling, cursor paging, and statement cleanup.
 
 
 ## 3.2
