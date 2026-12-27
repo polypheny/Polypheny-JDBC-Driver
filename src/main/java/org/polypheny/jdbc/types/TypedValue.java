@@ -46,6 +46,13 @@ import java.sql.Struct;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.text.ParseException;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -81,6 +88,12 @@ import org.polypheny.prism.ProtoValue.ValueCase;
 public class TypedValue implements Convertible {
 
     private static final long MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern( "HH:mm:ss" );
+    // Matches the format of java.sql.Timestamp.toString()
+    private static final DateTimeFormatter TIMESTAMP_FORMAT = new DateTimeFormatterBuilder()
+            .appendPattern( "uuuu-MM-dd HH:mm:ss" )
+            .appendFraction( ChronoField.NANO_OF_SECOND, 1, 9, true )
+            .toFormatter();
 
     private static final Set<ValueCase> customTypes = new HashSet<>( Arrays.asList(
             ValueCase.DOCUMENT,
@@ -602,11 +615,12 @@ public class TypedValue implements Convertible {
             case DOUBLE:
                 return doubleValue.toString();
             case DATE:
-                return dateValue.toString();
+                // Prism transmits the wall-clock value as if it were UTC, so it must not be shifted into the timezone of the JVM.
+                return isSerialized ? LocalDate.ofEpochDay( serialized.getDate().getDate() ).toString() : dateValue.toString();
             case TIME:
-                return timeValue.toString();
+                return isSerialized ? TIME_FORMAT.format( utcDateTime( serialized.getTime().getTime() ) ) : timeValue.toString();
             case TIMESTAMP:
-                return timestampValue.toString();
+                return isSerialized ? TIMESTAMP_FORMAT.format( utcDateTime( serialized.getTimestamp().getTimestamp() ) ) : timestampValue.toString();
             case INTERVAL:
                 return ((PolyInterval) otherValue).toString();
             case BINARY:
@@ -619,6 +633,11 @@ public class TypedValue implements Convertible {
                 throw new PrismInterfaceServiceException( PrismInterfaceErrors.DATA_TYPE_MISMATCH, "This value cannot be returned as a string." );
         }
         throw new PrismInterfaceServiceException( PrismInterfaceErrors.DATA_TYPE_MISMATCH, "This value cannot be returned as a string." );
+    }
+
+
+    private static LocalDateTime utcDateTime( long milliseconds ) {
+        return LocalDateTime.ofInstant( Instant.ofEpochMilli( milliseconds ), ZoneOffset.UTC );
     }
 
 
