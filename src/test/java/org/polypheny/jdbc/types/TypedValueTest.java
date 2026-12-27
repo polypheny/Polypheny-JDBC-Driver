@@ -37,6 +37,7 @@ import java.sql.Array;
 import java.sql.Blob;
 import java.sql.Clob;
 import java.sql.Date;
+import java.sql.NClob;
 import java.sql.RowId;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
@@ -375,7 +376,16 @@ public class TypedValueTest {
         calendar.set( Calendar.MONTH, Calendar.JANUARY );
         calendar.set( Calendar.DAY_OF_MONTH, 1 );
 
-        assertThrows( NullPointerException.class, () -> TypedValue.fromTime( null, calendar ) );
+        assertTrue( TypedValue.fromTime( null, calendar ).isNull() );
+    }
+
+
+    @Test
+    void nullParametersAreSentAsNull() throws SQLException {
+        assertEquals( ValueCase.NULL, TypedValue.fromBytes( null ).serialize().getValueCase() );
+        assertEquals( ValueCase.NULL, TypedValue.fromTimestamp( null, Calendar.getInstance() ).serialize().getValueCase() );
+        assertEquals( ValueCase.NULL, TypedValue.fromClob( (Clob) null ).serialize().getValueCase() );
+        assertEquals( ValueCase.NULL, TypedValue.fromNClob( (NClob) null ).serialize().getValueCase() );
     }
 
 

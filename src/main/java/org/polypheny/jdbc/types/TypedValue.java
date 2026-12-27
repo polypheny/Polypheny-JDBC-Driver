@@ -199,6 +199,9 @@ public class TypedValue implements Convertible {
 
 
     public static TypedValue fromBytes( byte[] binaryValue ) {
+        if ( binaryValue == null ) {
+            return fromNull();
+        }
         TypedValue value = new TypedValue();
         value.valueCase = ValueCase.BINARY;
         value.binaryValue = binaryValue;
@@ -237,6 +240,9 @@ public class TypedValue implements Convertible {
 
 
     public static TypedValue fromTime( Time timeValue, Calendar calendar ) {
+        if ( timeValue == null ) {
+            return fromNull();
+        }
         return fromTime( TypedValueUtils.getTimeInCalendar( timeValue, calendar ) );
     }
 
@@ -253,6 +259,9 @@ public class TypedValue implements Convertible {
 
 
     public static TypedValue fromTimestamp( Timestamp timestampValue, Calendar calendar ) {
+        if ( timestampValue == null ) {
+            return fromNull();
+        }
         return fromTimestamp( TypedValueUtils.getTimestampInCalendar( timestampValue, calendar ) );
     }
 
@@ -404,6 +413,9 @@ public class TypedValue implements Convertible {
 
 
     public static TypedValue fromClob( Clob clobValue ) throws SQLException {
+        if ( clobValue == null ) {
+            return fromNull();
+        }
         try {
             return fromString( collectCharacterStream( clobValue.getCharacterStream() ) );
         } catch ( IOException e ) {
@@ -486,6 +498,9 @@ public class TypedValue implements Convertible {
 
 
     public static TypedValue fromNClob( NClob nClobValue ) throws SQLException {
+        if ( nClobValue == null ) {
+            return fromNull();
+        }
         return fromClob( nClobValue.getCharacterStream() );
     }
 
@@ -653,6 +668,9 @@ public class TypedValue implements Convertible {
             if ( bigintValue == 1 ) {
                 return true;
             }
+        }
+        if ( isNull() ) {
+            return false;
         }
         throw new PrismInterfaceServiceException( PrismInterfaceErrors.DATA_TYPE_MISMATCH, "This value is not of type BOOLEAN." );
     }
@@ -1072,6 +1090,9 @@ public class TypedValue implements Convertible {
 
     @Override
     public Date asDate( Calendar calendar ) throws SQLException {
+        if ( isNull() ) {
+            return null;
+        }
         return TypedValueUtils.getDateInCalendar( asDate(), calendar );
     }
 
@@ -1093,6 +1114,9 @@ public class TypedValue implements Convertible {
 
     @Override
     public Time asTime( Calendar calendar ) throws SQLException {
+        if ( isNull() ) {
+            return null;
+        }
         return TypedValueUtils.getTimeInCalendar( asTime(), calendar );
     }
 
