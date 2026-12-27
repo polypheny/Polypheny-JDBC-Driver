@@ -1474,7 +1474,7 @@ public class TypedValue implements Convertible {
         long milliseconds = dateValue.getTime();
         milliseconds += DriverProperties.getDEFAULT_TIMEZONE().getOffset( milliseconds );
         ProtoDate protoDate = ProtoDate.newBuilder()
-                .setDate( milliseconds / MILLISECONDS_PER_DAY )
+                .setDate( Math.floorDiv( milliseconds, MILLISECONDS_PER_DAY ) )
                 .build();
         return ProtoValue.newBuilder()
                 .setDate( protoDate )
@@ -1491,7 +1491,8 @@ public class TypedValue implements Convertible {
         long ofDay = timeValue.getTime();
         ofDay += DriverProperties.getDEFAULT_TIMEZONE().getOffset( ofDay );
         ProtoTime protoTime = ProtoTime.newBuilder()
-                .setTime( (int) ofDay )
+                // A java.sql.Time may also carry a date, for instance when it was created from the current time.
+                .setTime( (int) Math.floorMod( ofDay, MILLISECONDS_PER_DAY ) )
                 .build();
         return ProtoValue.newBuilder()
                 .setTime( protoTime )

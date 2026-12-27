@@ -42,6 +42,8 @@ import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.TimeZone;
@@ -810,7 +812,29 @@ public class TypedValueTest {
         TypedValue typedValue2 = new TypedValue( protoValue );
         long millis = typedValue2.asTime().getTime();
         millis -= DriverProperties.getDEFAULT_TIMEZONE().getOffset( millis );
-        assertEquals( 234975L, millis );
+        assertEquals( value.toString(), new Time( millis ).toString() );
+    }
+
+
+    @Test
+    void timeWithDatePartIsSentAsTimeOfDay() throws SQLException {
+        long expected = Time.valueOf( "15:19:10" ).toLocalTime().toSecondOfDay() * 1000L;
+        Timestamp timestamp = Timestamp.valueOf( "2024-03-08 15:19:10" );
+
+        assertEquals( expected, TypedValue.fromTime( Time.valueOf( "15:19:10" ) ).serialize().getTime().getTime() );
+        assertEquals( expected, TypedValue.fromTime( new Time( timestamp.getTime() ) ).serialize().getTime().getTime() );
+        assertEquals( expected, TypedValue.fromObject( timestamp, Types.TIME ).serialize().getTime().getTime() );
+    }
+
+
+    @Test
+    void dateWithTimePartBeforeEpochIsSentAsSameDay() throws SQLException {
+        long expected = LocalDate.of( 1955, 6, 8 ).toEpochDay();
+        Timestamp timestamp = Timestamp.valueOf( "1955-06-08 15:19:10" );
+
+        assertEquals( expected, TypedValue.fromDate( Date.valueOf( "1955-06-08" ) ).serialize().getDate().getDate() );
+        assertEquals( expected, TypedValue.fromDate( new Date( timestamp.getTime() ) ).serialize().getDate().getDate() );
+        assertEquals( expected, TypedValue.fromObject( timestamp, Types.DATE ).serialize().getDate().getDate() );
     }
 
 
